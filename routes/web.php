@@ -29,6 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Ruta para enviar reporte mensual por correo
+    Route::post('/gastos/enviar-reporte', [GastoController::class, 'enviarReporteMensual'])
+        ->name('gastos.enviar-reporte');
     // Rutas CRUD de Gastos protegidas por autenticación
     Route::resource('gastos', GastoController::class);
 });

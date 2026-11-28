@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ReporteMensualGastos;
+use Illuminate\Support\Facades\Mail;
 use App\Models\Categoria;
 use App\Models\Gasto;
 use App\Models\User;
@@ -59,7 +61,7 @@ class GastoController extends Controller
             'monto' => $validated['monto'],
             'imagen' => $rutaImagen,
         ]);
-        
+
         $gasto->categorias()->sync($validated['categorias']);
 
         return redirect()->route('gastos.index')
@@ -135,5 +137,30 @@ class GastoController extends Controller
 
         return redirect()->route('gastos.index')
             ->with('success', 'Gasto eliminado correctamente.');
+    }
+
+    public function enviarReporteMensual()
+    {
+        /** @var User $user */
+        $user = auth()->user();
+
+        $ahora = now();
+
+        $gastos = $user->gastos()
+            ->with('categorias')
+            ->whereYear('fecha', $ahora->year)
+            ->whereMonth('fecha', $ahora->month)
+            ->orderBy('fecha', 'asc')
+            ->get();
+
+        $total = (float) $gastos->sum('monto');
+        $mesAnio = ucfirst($ahora->locale('es')->translatedFormat('F Y'));
+
+        Mail::to($user->email)->send(
+            new ReporteMensualGastos($user, $gastos, $total, $mesAnio)
+        );
+
+        return redirect()->route('gastos.index')
+            ->with('success', "Reporte mensual de {$mesAnio} enviado a {$user->email}.");
     }
 }
