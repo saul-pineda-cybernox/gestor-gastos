@@ -14,7 +14,7 @@ class GastoPolicy
 
     public function view(User $user, Gasto $gasto): bool
     {
-        return $user->id === $gasto->user_id;
+        return (int) $user->id === (int) $gasto->user_id;
     }
 
     public function create(User $user): bool
@@ -24,11 +24,11 @@ class GastoPolicy
 
     public function update(User $user, Gasto $gasto): bool
     {
-        return $user->id === $gasto->user_id;
+        return (int) $user->id === (int) $gasto->user_id;
     }
 
     public function delete(User $user, Gasto $gasto): bool
     {
-        return $user->id === $gasto->user_id;
+        return (int) $user->id === (int) $gasto->user_id;
     }
 }
