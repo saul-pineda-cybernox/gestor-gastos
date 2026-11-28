@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->date('fecha');
-            $table->string('description');
+            $table->string('descripcion');
             $table->enum('forma_pago', ['efectivo', 'credito', 'debito']);
             $table->decimal('monto', 10, 2);
             $table->string('imagen')->nullable();
