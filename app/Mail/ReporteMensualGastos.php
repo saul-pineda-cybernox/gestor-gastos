@@ -2,6 +2,8 @@
 
 namespace App\Mail;
 
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Mail\Mailables\Attachment;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -33,5 +35,21 @@ class ReporteMensualGastos extends Mailable
         return new Content(
             markdown: 'emails.reporte-mensual',
         );
+    }
+    public function attachments(): array
+    {
+        $pdf = Pdf::loadView('pdf.reporte-mensual', [
+            'user' => $this->user,
+            'gastos' => $this->gastos,
+            'total' => $this->total,
+            'mesAnio' => $this->mesAnio,
+        ]);
+
+        return [
+            Attachment::fromData(
+                fn () => $pdf->output(),
+                "reporte-gastos-{$this->mesAnio}.pdf"
+            )->withMime('application/pdf'),
+        ];
     }
 }

@@ -23,6 +23,9 @@ class GastoControllerTest extends TestCase
             'descripcion' => 'Compra de prueba en supermercado',
         ]);
 
+        $this->withoutExceptionHandling();
+        $response = $this->actingAs($user)->get(route('gastos.index'));
+
         $response = $this->actingAs($user)->get(route('gastos.index'));
 
         $response->assertStatus(200);

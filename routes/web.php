@@ -32,6 +32,8 @@ Route::middleware('auth')->group(function () {
     // Ruta para enviar reporte mensual por correo
     Route::post('/gastos/enviar-reporte', [GastoController::class, 'enviarReporteMensual'])
         ->name('gastos.enviar-reporte');
+    Route::get('/gastos/descargar-pdf', [GastoController::class, 'descargarPdfMensual'])
+    ->name('gastos.descargar-pdf');
     // Rutas CRUD de Gastos protegidas por autenticación
     Route::resource('gastos', GastoController::class);
 });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Mail\ReporteMensualGastos;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Categoria;
@@ -162,5 +163,26 @@ class GastoController extends Controller
 
         return redirect()->route('gastos.index')
             ->with('success', "Reporte mensual de {$mesAnio} enviado a {$user->email}.");
+    }
+
+     public function descargarPdfMensual()
+    {
+       /** @var User $user */
+       $user = auth()->user();
+       $ahora = now();
+
+       $gastos = $user->gastos()
+          ->with('categorias')
+          ->whereYear('fecha', $ahora->year)
+          ->whereMonth('fecha', $ahora->month)
+          ->orderBy('fecha', 'asc')
+          ->get();
+
+       $total = (float) $gastos->sum('monto');
+       $mesAnio = ucfirst($ahora->locale('es')->translatedFormat('F Y'));
+
+       $pdf = Pdf::loadView('pdf.reporte-mensual', compact('user', 'gastos', 'total', 'mesAnio'));
+
+       return $pdf->download("reporte-gastos-{$mesAnio}.pdf");
     }
 }
